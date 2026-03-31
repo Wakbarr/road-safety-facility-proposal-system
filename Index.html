@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif; 
+}; 
+    .sidebar-active { background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-right: 4px solid #3b82f6; }
+    .glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); }
+    .custom-scroll::-webkit-scrollbar { width: 5px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-slate-50 flex h-screen overflow-hidden text-slate-800">
+
+  <aside class="w-80 bg-slate-900 text-white flex flex-col shadow-2xl">
+    <div class="p-6 border-b border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-600 p-2 rounded-xl shadow-lg shadow-blue-500/20">
+          <i class="fas fa-route text-xl"></i>
+        </div>
+        <div>
+          <h1 class="font-black text-xl tracking-tighter italic">Dinas Perhubungan</h1>
+          <p class="text-[9px] text-slate-400 uppercase tracking-widest font-bold">Provinsi Sumatera Utara</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 bg-slate-900/50">
+      <div class="relative">
+        <i class="fas fa-search absolute left-3 top-3.5 text-slate-500 text-sm"></i>
+        <input type="text" id="searchBox" onkeyup="filterKab()" placeholder="Cari Kabupaten/Kota..." 
+          class="w-full bg-slate-800 border-none rounded-xl py-3 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-500 transition-all outline-none">
+      </div>
+    </div>
+
+    <nav id="kabList" class="flex-1 overflow-y-auto custom-scroll px-3 space-y-1 pb-10">
+      </nav>
+  </aside>
+
+  <main class="flex-1 flex flex-col">
+    <header class="h-20 bg-white/70 backdrop-blur-md border-b border-slate-200 px-8 flex justify-between items-center sticky top-0 z-10">
+      <div>
+        <h2 id="viewTitle" class="text-xl font-extrabold text-slate-800">Dashboard Utama</h2>
+        <p id="viewSubtitle" class="text-xs text-slate-500">Rekapitulasi Usulan Fasilitas Keselamatan Jalan</p>
+      </div>
+      <button onclick="home()" class="bg-slate-100 hover:bg-slate-200 p-3 rounded-xl transition-all">
+        <i class="fas fa-home text-slate-600"></i>
+      </button>
+    </header>
+
+    <div id="mainView" class="p-8 overflow-y-auto custom-scroll">
+      <div id="landingPage" class="space-y-8">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <i class="fas fa-city text-blue-500 mb-4 text-2xl"></i>
+            <h4 class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Wilayah Terintegrasi</h4>
+            <p class="text-3xl font-black">33 <span class="text-sm font-normal text-slate-400">Daerah</span></p>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <i class="fas fa-road text-emerald-500 mb-4 text-2xl"></i>
+            <h4 class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Total Ruas Sumut</h4>
+            <p class="text-3xl font-black">154 <span class="text-sm font-normal text-slate-400">Ruas</span></p>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+            <i class="fas fa-file-export text-orange-500 mb-4 text-2xl"></i>
+            <h4 class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Status Verifikasi</h4>
+            <p class="text-3xl font-black">100% <span class="text-sm font-normal text-slate-400">Aktif</span></p>
+          </div>
+        </div>
+        <div class="bg-blue-600 rounded-[2rem] p-10 text-white relative overflow-hidden shadow-2xl shadow-blue-200">
+           <div class="relative z-10 max-w-lg">
+             <h3 class="text-3xl font-black mb-4">Selamat Datang di Dinas Perhubungan Provinsi Sumatera Utara</h3>
+             <p class="text-blue-100 leading-relaxed text-sm">Pilih Kabupaten/Kota di bilah sisi kiri untuk mulai memantau ruas jalan dan mengirim usulan fasilitas keselamatan langsung ke tingkat Provinsi.</p>
+           </div>
+           <i class="fas fa-map-marked-alt absolute right-[-20px] bottom-[-20px] text-[12rem] opacity-10"></i>
+        </div>
+      </div>
+
+      <div id="detailPage" class="hidden animate-in slide-in-from-bottom duration-500">
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-slate-50 border-b border-slate-100 text-[10px] font-black uppercase text-slate-400">
+              <tr>
+                <th class="p-5 text-left w-16">No</th>
+                <th class="p-5 text-left">Nama Ruas Jalan Provinsi</th>
+                <th class="p-5 text-right">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-50"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden">
+      <div class="p-8 bg-slate-50 border-b border-slate-100">
+        <h3 class="font-black text-2xl text-slate-800">Input Usulan</h3>
+        <p id="labelRuas" class="text-blue-600 font-bold text-sm mt-1 uppercase"></p>
+      </div>
+      <div class="p-8 space-y-5 text-sm">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">Rambu Lalu Lintas (unit)</label>
+            <input type="number" id="fRambu" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">Marka Jalan (Unit)</label>
+            <input type="number" id="fMarkah" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">Paku Jalan (Unit)</label>
+            <input type="number" id="fPaku" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">Delineator (Unit)</label>
+            <input type="number" id="fDelineator" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">LPJU (Unit)</label>
+            <input type="number" id="fLpju" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">ZoSS (Unit)</label>
+            <input type="number" id="fZoSS" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div>
+            <label class="font-bold text-slate-500 mb-2 block">Guardrail (Unit)</label>
+            <input type="number" id="fGuardrail" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="0">
+          </div>
+          <div class="col-span-2">
+            <label class="font-bold text-slate-500 mb-2 block">Keterangan (Opsional)</label>
+            <textarea id="fKet" class="w-full bg-slate-100 border-none rounded-2xl p-4 focus:ring-2 focus:ring-blue-500 outline-none font-bold" placeholder="Tambahkan catatan jika perlu..."></textarea>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-4">
+          <button onclick="closeModal()" class="flex-1 bg-slate-100 text-slate-600 font-bold py-4 rounded-2xl hover:bg-slate-200 transition">BATAL</button>
+          <button id="submitBtn" onclick="submitAspirasi()" class="flex-2 bg-blue-600 text-white font-bold py-4 px-10 rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-200 transition">KIRIM DATA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dataJalan = {
+      "Medan": ["SP.A.H NASUTION - BTS.KOTA MEDAN", "JL.SETIA BUDI (SP.JL.DR.MANSYUR-SP.JL.FLAMBOYAN)", "JL.SETIA BUDI (SP.JL.FLAMBOYAN-SP.JL.JAMIN GINTING)", "JL.SP.NGUMBAN SURBAKTI-FLAMBOYAN-SP.GATOT SUBROTO", "JL.MARELAN (SP.KANTOR-BTS.DELI SERDANG)", "JL.SERUWAI (AKSES KAWASAN INDUSTRI MEDAN)", "JL.MARELAN (SP.PERTEMPUTARAN-BTS.MEDAN)", "JL.K. RAHMAT BUDDIN - BATAS KAB. DELI SERDANG"],
+      "Binjai": ["JL.DR.SUTOMO (KOTA BINJAI)", "JL.SUDIRMAN (KOTA BINJAI)", "JL.GATOT SUBROTO (KOTA BINJAI)"],
+      "Deli Serdang": ["BTS.KOTA MEDAN-DELI TUA-SP.3 TALUN KENAS", "SP.PATUMBAK-TALUN KENAS-TIGA JUHAR", "TIGA JUHAR-GUNUNG MERIAH", "LUBUK PAKAM-SP.TANAH ABANG", "SP.TANAH ABANG-GALANG BTS.SERGAI", "TANAH ABANG-SEI BUAYA", "BTS.SERGAI-SARAN PADANG", "TANDEM HILIR - SP. BERINGIN", "SP. BERINGIN - HAMPARAN PERAK - BATAS KOTA MEDAN"],
+      "Langkat": ["SP.PANGKALAN SUSU-PANGKALAN SUSU", "TANJUNG PURA -TANJUNG SELAMAT", "TANJUNG SELAMAT -SIMPANG 3 NAMU UNGGAS", "SIMPANG 3 NAMU UNGGAS -TANGKAHAN", "BTS.BINJAI-KUALA", "KUALA-SIMPANG MARIKE", "SIMPANG MARIKE -TIMBANG LAWANG", "SP.DURIAN MULO-BTS. KARO", "NAMU UKUR-BTS KARO"],
+      "Serdang Bedagai": ["PERBAUNGAN-PANTAI CERMIN", "SEI RAMPAH-TJ.BERINGIN", "KP.BINJAI-BANDAR KHALIFAH", "BTS.DELI SERDANG-DOLOK MASIHUL-BTS.KOTA TEBING TINGGI", "SEI BUAYA-BTS.SIMALUNGUN", "TEBING TINGGI-SIPISPIS", "BATAS DELI SERDANG - SP. PANTAI CERMIN KANAN", "SP. PANTAI CERMIN KANAN - TELUK MENGKUDU", "TELUK MENGKUDU - TANJUNG BERINGIN", "TANJUNG BERINGIN - BANDAR KHALIPAH", "SP. BELIDAHAN - DOLOK MASIHUL"],
+      "Tebing Tinggi": ["JL.JUANDA", "JL.MUSYAWARAH", "JL.SETIA BUDI", "SP.3 JL. LETDA SUJONO - BATAS KAB. SERDANG BEDAGAI"],
+      "Batubara": ["SEI BEJANGKAR-TJ TIRAM", "BANDAR KHALIPAH - DESA LALANG (INALUM)", "SP. SONO (INALUM) - SP. 4 TIMBANGAN TJ. TIRAM", "SP. TANJUNG KASAU - BANDAR MASILAM"],
+      "Tanjung Balai": ["ARTERI TANJUNG BALAI", "JL. D.I. PANJAITAN", "TELUK NIBUNG - PEMATANG PASIR", "JL. JEND. SUDIRMAN - JEMBATAN SEI KEPAYANG"],
+      "Asahan": ["T.BALAI-PASAR SATU-BTS.LABURA", "GERTAK SERONG-SEI SEMBILANG", "PASAR 1-PSR.XIX (PERBANGUNAN)", "BTS.SIMALUNGUN-SIONGGANG", "SIONGGANG-KISARAN", "P.RAKYAT-BANDAR PULAU", "BANDAR PULAU-BTS.TOBASA", "KISARAN-AIR JOMAN", "PASAR.XI-SILO BONTO-PEMATANG SEI BARU"],
+      "Labuhan Batu": ["AEK NABARA - NEGERI LAMA", "NEGERI LAMA - TANJUNG SERANG ELANG", "TJ.SERANG ELANG - SP.LABUHAN BILIK", "SP.LABUHAN BILIK - PANIPAHAN", "SIGAMBAL-BTS.PALUTA"],
+      "Labuhan Batu Utara": ["AEK KOTA BATU - BTS.TOBASA"],
+      "Tapanuli Selatan": ["SP.TANDOSAN-SIMANGAMBAT-SIPANGIMBAR", "SIPANGIMBAR-BTS.PALUTA(TOLANG)", "SIPIROK-SP.TANDOSAN", "SP.TANDOSAN-BTS.TAP.UTARA", "SIPENGGENG-MARANCAR-SIPIROK"],
+      "Padangsidimpuan": ["JL.A.H NASUTION (BY PASS)", "JL.HUTAIMBARU-BATUNADUA (RINGROAD TIMUR)", "JLN.HUTAIMBARU-HANOPAN (RINGROAD BARAT)"],
+      "Padang Lawas": ["SIHAPORAS-PARINGGONAN", "PARINGGONAN-SIBUHUAN", "BINANGA-AEK NABARA TONGA", "AEK NABARA TONGA- SIBUHUAN", "SIBUHUAN - UJUNG BATU", "UJUNG BATU-BTS.RIAU", "ALIAGA-MUARA TIGE-BTS.RIAU"],
+      "Padang Lawas Utara": ["AEK GODANG-SIHAPORAS", "GUNUNG TUA - BINANGA", "HUTAIMBARU-SIPIONGOT", "SIPIONGOT-BTS.TAPSEL", "SIPIONGOT - BTS LABUHAN BATU"],
+      "Tapanuli Tengah": ["BARUS-BTS.HUMBAHAS", "SORKAM KIRI-SIGAMBO GAMBO", "SIBULUAN - AEK HORSIK"],
+      "Mandailing Natal": ["JEMBATAN MERAH - MUARA SOMA", "MUARA SOMA - SP.GAMBIR", "SP.PULO PADANG - BATAHAN", "SP.BATAHAN - BTS.SUMBAR", "MUARA PUNGKUT-SP.BANYAK", "SP.BANYAK - BTS.SUMBAR", "NATAL – BATAHAN", "BATAHAN - PELABUHAN PALIMBUNGAN KETEK"],
+      "Sibolga": ["JL. SUDIRMAN (KOTA SIBOLGA)"],
+      "Gunung Sitoli": ["JL. SUDIRMAN (GUNUNG SITOLI)", "GUNUNG SITOLI-AFIA", "MIGA- LOLOWUA"],
+      "Nias": ["LOLOUWA - DOLA"],
+      "Nias Selatan": ["DURIA-LOLOWAU", "LOLOWAU-SIWALAWA II"],
+      "Nias Utara": ["AFIA-TUHEMBERUA", "TUHEMBERUA-LOTU", "LOTU- LAHEWA", "LAHEWA-AFULU", "AFULU-BTS.NIAS BARAT"],
+      "Nias Barat": ["DOLA-DURIA", "SIWALAWA II -SIROMBU", "HILIMBUASI-MANDREHE", "LASARA BAGAWU -BTS.NIAS BARAT", "MANDREHE-SIROBU"],
+      "Karo": ["KABANJAHE-KUTA RAKYAT", "KUTA RAKYAT-BTS.LANGKAT", "SP. TONGKOH - SP. SINAMAN", "SITUNGGALING - TONGGING - BTS. DAIRI"],
+      "Simalungun": ["SARAN PADANG-SERIBU DOLOK", "BTS.P.SIANTAR-PEMATANG RAYA", "PEMATANG RAYA-TIGA RUNGU", "BTS.SIMALUNGUN-SANDI RAYA", "P.SIANTAR-KERASAAN", "KERASAAN-PERDAGANGAN", "P.SIANTAR-TANAH JAWA", "TANAH JAWA-BTS.ASAHAN", "SIMPANG RAYA - SIPINTU ANGIN", "PERDAGANGAN - BANDAR MASILAM"],
+      "Dairi": ["SUMBUL PEGAGAN-TIGA BARU", "SIDIKALANG-PENJARATAN", "SIGALINGGING-HUTAJUNGAK", "SP. LAE PONDOM - SILALAHI", "SILALAHI - BATAS KAB. KARO", "TANJUNG BERINGIN - PLTA LAU RENUN"],
+      "Pakpak Bharat": ["SP.SUKARAME-SALAK", "SALAK - BTS. HUMBAHAS", "SP.SUKARAMAI-PENJARATAN", "SP. JAMBU - HUTA JUNGAK"],
+      "Tapanuli Utara": ["SIBORONG BORONG -SIPAHUTAR", "SIPAHUTAR- AEK HUMBANG", "PANGARIBUAN -GAROGA", "AEK HUMBANG -BTS.TAPSEL", "SP.IV HUTABARAT-SIPAHUTAR", "SILANGIT-SP.3.MUARA", "SP.SITANGGOR-MEAT", "SIPAHUTAR-JANJI MARIA"],
+      "Toba Samosir": ["SILIMBAT-PARSOBURAN", "PARSOBURAN - BTS.LABURA", "PORSEA - BTS.ASAHAN", "PARSOBURAN -BORBOR", "BORBOR-RIANIATE", "BALIGE - TARABUNGA"],
+      "Samosir": ["GONTING - JANJI RAJA", "SIMARMATA - SP. SINAPURAN", "PALIPI - PARMONANGAN"],
+      "Pematang Siantar": ["JL. ADE IRMA SURYANI", "JL. SUDIRMAN", "JL. GEREJA - BTS. SIMALUNGUN", "JL. MELANTON SIREGAR", "JL. JUSTIN SIHOMBING", "JL. PATUAN ANGGI"],
+      "Humbang Hasundutan": ["DOLOK SANGGUL-ONAN GANJANG", "ONAN GANJANG -PAKKAT", "PAKKAT-BTS.TAPTENG", "PARLILITAN -BATU GAJAH", "BATU GAJAH -BTS.PAKPAK BARAT", "PAKKAT-TARABINTANG", "TARABINTANG-PARLILITAN", "SIABAKSA - BAKKARA", "BAKKARA - JANJI RAJA"]
+    };
+
+    let selectedKab = "";
+    let currentRuas = "";
+
+    function init() {
+      const container = document.getElementById('kabList');
+      Object.keys(dataJalan).sort().forEach(kab => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3.5 px-5 rounded-xl text-sm font-semibold transition-all hover:bg-white/10 flex justify-between items-center group";
+        btn.innerHTML = `<span>${kab}</span> <i class="fas fa-chevron-right text-[10px] opacity-0 group-hover:opacity-100 transition-all"></i>`;
+        btn.onclick = (e) => {
+          document.querySelectorAll('#kabList button').forEach(b => b.classList.remove('sidebar-active'));
+          btn.classList.add('sidebar-active');
+          openKab(kab);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function openKab(kab) {
+      selectedKab = kab;
+      document.getElementById('landingPage').classList.add('hidden');
+      document.getElementById('detailPage').classList.remove('hidden');
+      document.getElementById('viewTitle').innerText = "Wilayah: " + kab;
+      document.getElementById('viewSubtitle').innerText = dataJalan[kab].length + " Ruas Jalan Provinsi terdeteksi.";
+      
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = "";
+      dataJalan[kab].forEach((ruas, i) => {
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50 transition-all">
+            <td class="p-5 font-bold text-slate-300">${i+1}</td>
+            <td class="p-5 font-bold text-slate-700">${ruas}</td>
+            <td class="p-5 text-right">
+              <button onclick='openForm(${JSON.stringify(ruas)})' class="bg-blue-600 text-white text-[10px] font-black px-4 py-2 rounded-lg hover:bg-slate-800 transition-all">INPUT USULAN</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function openForm(ruas) {
+      currentRuas = ruas;
+      document.getElementById('labelRuas').innerText = ruas;
+      document.getElementById('modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.add('hidden');
+    }
+
+    function submitAspirasi() {
+      const btn = document.getElementById('submitBtn');
+      try {
+        const toNumber = (id) => Number((document.getElementById(id) || {}).value || 0);
+        const data = {
+          kabupaten: selectedKab,
+          ruas: currentRuas,
+          rambu: toNumber('fRambu'),
+          markah: toNumber('fMarkah'),
+          paku: toNumber('fPaku'),
+          delineator: toNumber('fDelineator'),
+          lpju: toNumber('fLpju'),
+          zoss: toNumber('fZoSS'),
+          guardrail: toNumber('fGuardrail'),
+          keterangan: ((document.getElementById('fKet') || {}).value || "-").trim() || "-"
+        };
+
+        if (!data.kabupaten || !data.ruas) {
+          return alert("Pilih kabupaten dan ruas jalan terlebih dahulu.");
+        }
+
+        // Validasi: Minimal ada satu nilai yang diisi
+        if (data.rambu === 0 && data.markah === 0 && data.paku === 0 && data.delineator === 0 && data.lpju === 0 && data.zoss === 0 && data.guardrail === 0) {
+          return alert("Mohon isi minimal satu jumlah usulan fasilitas!");
+        }
+
+        if (!window.google || !google.script || !google.script.run) {
+          return alert("Layanan Apps Script tidak terdeteksi. Buka aplikasi dari URL Web App hasil deploy terbaru.");
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> Mengirim...';
+
+        google.script.run.withSuccessHandler((res) => {
+          alert(res);
+          btn.disabled = false;
+          btn.innerText = 'KIRIM DATA';
+          closeModal();
+          // Reset Form
+          const inputs = ['fRambu', 'fMarkah', 'fPaku', 'fDelineator', 'fLpju', 'fZoSS', 'fGuardrail', 'fKet'];
+          inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+        }).withFailureHandler((err) => {
+          alert('Gagal mengirim data. ' + (err && err.message ? err.message : 'Silakan coba lagi.'));
+          btn.disabled = false;
+          btn.innerText = 'KIRIM DATA';
+        }).simpanUsulan(data);
+      } catch (error) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = 'KIRIM DATA';
+        }
+        alert('Terjadi error di form: ' + (error && error.message ? error.message : error));
+      }
+}
+
+    function home() {
+      document.getElementById('landingPage').classList.remove('hidden');
+      document.getElementById('detailPage').classList.add('hidden');
+      document.getElementById('viewTitle').innerText = "Dashboard Utama";
+      document.querySelectorAll('#kabList button').forEach(b => b.classList.remove('sidebar-active'));
+    }
+
+    function filterKab() {
+      let q = document.getElementById('searchBox').value.toLowerCase();
+      let btns = document.getElementById('kabList').getElementsByTagName('button');
+      for (let b of btns) b.style.display = b.innerText.toLowerCase().includes(q) ? "" : "none";
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
